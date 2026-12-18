@@ -4,7 +4,6 @@ Zipt is a hosted remote MCP server for short links and link-safety checks. It is
 
 - **Endpoint:** `https://www.ziptsystems.com/mcp`
 - **Transport:** Streamable HTTP (`POST`; `GET` returns `405`)
-- **Protocol:** Model Context Protocol `2025-06-18` (server `zipt-mcp` `1.0.0`)
 - **Authentication:** none for guest tools; `Authorization: Bearer <your Zipt API key>` for account tools
 - **Website:** https://www.ziptsystems.com
 - **MCP docs:** https://www.ziptsystems.com/mcp/docs
@@ -17,7 +16,7 @@ Zipt is a hosted remote MCP server for short links and link-safety checks. It is
 | Tool | What it does |
 | --- | --- |
 | `create_short_link` | Creates a temporary guest short link for a public HTTP or HTTPS URL after Zipt's link-safety screening. Returns `short_url`, `destination_host`, `link_type: "guest"`, `expires_at`, and `safety_status: "passed"`. |
-| `check_url_safety` | Checks whether a public HTTP or HTTPS address passes Zipt's link-safety rules without creating a link. Returns `status: "safe"`, `"blocked"` with a public `category`, or `"unknown"`. It checks the destination address, not the page's contents or whether the page is live. |
+| `check_url_safety` | Checks whether a public HTTP or HTTPS address passes Zipt's link-safety rules without creating a link. Returns `status: "safe"`, `"blocked"` with a public `category`, or `"unknown"`. It checks the destination URL and any redirects against Zipt's current link-safety rules. It does not inspect page content or verify that a page works; if the destination cannot be checked, it returns `unknown`. |
 | `expand_zipt_link` | Resolves a Zipt-owned short link. Returns the destination for an active link, or a status such as `expired` or `disabled`. It refuses other shorteners and exposes no analytics. |
 
 An anonymous caller sees exactly these three tools. The guest tools do not return click analytics. `create_short_link` is idempotent for the same URL from the same caller context, so a retry does not create a duplicate link.
@@ -33,16 +32,10 @@ Send a Zipt API key in the `Authorization: Bearer <key>` header. The tools retur
 | `get_link` | `mcp:links:read` | Gets one of your short links. |
 | `list_tags` | `mcp:links:read` | Lists your link tags with per-tag link counts. |
 | `get_link_stats` | `mcp:analytics:read` | Returns analytics for an owned short link: clicks, top countries, browsers, referrers, UTM campaigns and clicks over time. `uniqueVisitors` is null (unavailable). |
-| `check_link_safety` | `mcp:security:check` | Checks a URL against Zipt's local Web Risk blocklist. |
+| `check_link_safety` | `mcp:security:check` | Checks a URL against Zipt's local threat blocklist with no outbound network requests. Returns `clean`, `malicious`, or `pending`. |
 | `update_link` | `mcp:links:update` | Updates one area of an owned link per call: target URL, expiry or max visits, or tags. Opt-in scope; clearing an expiry is not supported yet. |
 
 No delete, billing or domain tools are exposed. See the MCP docs for scopes and setup.
-
-## Safety
-
-Every new Zipt link is screened before it goes live against a locally synced copy of Google Web Risk's threat list and the OpenPhish phishing feed; if that screening cannot run, we refuse to create the link.
-
-Screening happens when a link is created. It checks the destination address, not the page's contents or whether the page is live afterward.
 
 ## Connect
 
