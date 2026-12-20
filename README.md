@@ -4,7 +4,7 @@ Zipt is a hosted remote MCP server for short links and link-safety checks. It is
 
 - **Endpoint:** `https://www.ziptsystems.com/mcp`
 - **Transport:** Streamable HTTP (`POST`; `GET` returns `405`)
-- **Authentication:** none for guest tools; `Authorization: [redacted] <your Zipt API key>` for account tools
+- **Authentication:** none for guest tools; `Authorization: Bearer <your Zipt API key>` for account tools
 - **Website:** https://www.ziptsystems.com
 - **MCP docs:** https://www.ziptsystems.com/mcp/docs
 - **ChatGPT guide:** https://www.ziptsystems.com/integrations/chatgpt
@@ -23,7 +23,7 @@ An anonymous caller sees exactly these three tools. The guest tools do not retur
 
 ### Account tools (Zipt API key)
 
-Send a Zipt API key in the `Authorization: [redacted] <key>` header. The tools returned depend on the key's scopes.
+Send a Zipt API key in the `Authorization: Bearer <key>` header. The tools returned depend on the key's scopes.
 
 | Tool | Scope | What it does |
 | --- | --- | --- |
@@ -57,7 +57,9 @@ For guest tools, add the endpoint as a remote MCP server with Streamable HTTP tr
 For account tools, add this `headers` fragment inside the `zipt` object in the config above (it is a fragment, not a standalone JSON document):
 
 ```json
-"headers": {"Authorization":"[redacted]"}
+"headers": {
+  "Authorization": "Bearer zipt_mcp_YOUR_KEY_HERE"
+}
 ```
 
 **ChatGPT:** open Settings, then Connectors (developer mode may be required), choose Create, and enter the endpoint URL. Guest tools need no sign-in or API key. For your own links and analytics inside ChatGPT, use the Custom GPT Action with an API key as described in the ChatGPT guide: https://www.ziptsystems.com/integrations/chatgpt. The MCP connector is guest-only for now.
