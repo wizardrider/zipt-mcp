@@ -1,5 +1,7 @@
 # Zipt MCP
 
+[![mcptry](https://mcptry.com/badge/io.github.wizardrider/zipt)](https://mcptry.com/servers/io.github.wizardrider/zipt)
+
 Zipt is a hosted remote MCP server for short links and link-safety checks. It is a public endpoint your MCP client connects to, not a package you install. Guest tools work without an account or API key. With a Zipt API key, the same endpoint also exposes account tools for your own links and analytics.
 
 - **Endpoint:** `https://www.ziptsystems.com/mcp`
